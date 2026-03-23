@@ -5,6 +5,8 @@ Concepts: ABC, @abstractmethod, enforced contracts, @property,
 """
 
 from abc import ABC, abstractmethod
+from pdb import post_mortem
+from unittest import registerResult
 
 
 class DatabaseConnector(ABC):
@@ -13,12 +15,14 @@ class DatabaseConnector(ABC):
         Store host and port as instance attributes.
         Also set self._connected = False (tracks connection state).
         """
-        pass  # YOUR CODE HERE
+        self.host = host
+        self.port = port
+        self._connected = False
 
     @property
     def is_connected(self):
         """Read-only property — return self._connected. No setter needed."""
-        pass  # YOUR CODE HERE
+        return self._connected
 
     @abstractmethod
     def connect(self):
@@ -26,7 +30,7 @@ class DatabaseConnector(ABC):
         Abstract — must be implemented by every subclass.
         Should set _connected = True and return True.
         """
-        pass  # YOUR CODE HERE
+        pass
 
     @abstractmethod
     def disconnect(self):
@@ -34,7 +38,7 @@ class DatabaseConnector(ABC):
         Abstract — must be implemented by every subclass.
         Should set _connected = False.
         """
-        pass  # YOUR CODE HERE
+        pass
 
     @abstractmethod
     def execute(self, query):
@@ -42,7 +46,7 @@ class DatabaseConnector(ABC):
         Abstract — must be implemented by every subclass.
         Should execute the query and return a list of results.
         """
-        pass  # YOUR CODE HERE
+        pass
 
     def run_query(self, query):
         """
@@ -51,7 +55,9 @@ class DatabaseConnector(ABC):
           1. If not connected → raise ConnectionError("Not connected")
           2. Call self.execute(query) and return its result.
         """
-        pass  # YOUR CODE HERE
+        if not self._connected:
+            raise ConnectionError("Not connected")
+        return self.execute(query)
 
 
 class MockSQLDatabase(DatabaseConnector):
@@ -61,15 +67,17 @@ class MockSQLDatabase(DatabaseConnector):
         Also define the in-memory data store:
             self._data = {"users": ["alice", "bob"], "products": ["laptop", "phone"]}
         """
-        pass  # YOUR CODE HERE
-
+        super().__init__(host, port)
+        self._data = {"users": ["alice", "bob"], "products": ["laptop", "phone"]}
     def connect(self):
         """Set _connected = True and return True."""
-        pass  # YOUR CODE HERE
+        self._connected = True
+        return self._connected
 
     def disconnect(self):
         """Set _connected = False."""
-        pass  # YOUR CODE HERE
+        self._connected = False
+        return self._connected
 
     def execute(self, query):
         """
@@ -79,31 +87,38 @@ class MockSQLDatabase(DatabaseConnector):
               return self._data.get(table_name, [])
           - Otherwise → raise ValueError(f"Unsupported query: {query}")
         """
-        pass  # YOUR CODE HERE
-
-
+        if not query.startswith("SELECT * FROM "):
+            raise ValueError(f"Unsupported query: {query}")
+        else:
+            s = len("SELECT * FROM ")
+            table_name = query[s:]
+            return self._data.get(table_name, [])
 class MockCSVDatabase(DatabaseConnector):
     def __init__(self, host, port, filename):
         """
         Call super().__init__() to set host, port, _connected.
         Then store filename as an instance attribute.
         """
-        pass  # YOUR CODE HERE
+        super().__init__(host, port)
+        self.filename = filename
 
     def connect(self):
         """Set _connected = True and return True."""
-        pass  # YOUR CODE HERE
+        self._connected = True
+        return self._connected
 
     def disconnect(self):
         """Set _connected = False."""
-        pass  # YOUR CODE HERE
+        self._connected = False
+        return self._connected
 
     def execute(self, query):
         """
         Ignore the query — simulate reading a CSV file.
         Return: [f"row1_from_{self.filename}", f"row2_from_{self.filename}"]
         """
-        pass  # YOUR CODE HERE
+        return [f"row1_from_{self.filename}", f"row2_from_{self.filename}"]
+
 
 
 def fetch_data(connector, query):
@@ -117,4 +132,8 @@ def fetch_data(connector, query):
 
     IMPORTANT: do NOT use isinstance() — this must work polymorphically.
     """
-    pass  # YOUR CODE HERE
+    connector.connect()
+    result =  connector.run_query(query)
+    connector.disconnect()
+    return result
+
