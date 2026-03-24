@@ -6,7 +6,7 @@ Concepts: public/protected/private attributes, @property with validation,
 
 
 class UserProfile:
-    def __init__(self, username, email, password):
+    def __init__(self, username: str, email: str, password: int) -> None:
         """
         Store the following attributes:
           - username  → public attribute (str)
@@ -18,34 +18,45 @@ class UserProfile:
           - len(username) < 3  → raise ValueError("Username too short")
           - len(password) < 6  → raise ValueError("Password too short")
         """
-        pass  # YOUR CODE HERE
+        self.username = username
+        self._email = email
+        self.__password = password
+        self._login_count = 0
+        if len(username) < 3: raise ValueError("Username too short")
+        if len(password) < 6: raise ValueError("Password too short")
+
 
     @property
-    def email(self):
+    def email(self) -> str:
         """Return the protected _email attribute."""
-        pass  # YOUR CODE HERE
+        return self._email
 
     @email.setter
-    def email(self, value):
+    def email(self, value: str) -> None:
         """
         Validate that '@' is present in value.
         If not → raise ValueError("Invalid email")
         Then store in _email.
         """
-        pass  # YOUR CODE HERE
+        if "@" not in value: raise ValueError("Invalid email")
+        self._email = value
+
 
     @property
     def login_count(self):
         """Return _login_count. No setter — this property must be read-only."""
-        pass  # YOUR CODE HERE
+        return self._login_count
 
-    def login(self, password):
+    def login(self, password: int) -> bool:
         """
         Compare password against the private __password.
         - Match    → increment _login_count by 1, return True
         - No match → return False (do NOT increment)
         """
-        pass  # YOUR CODE HERE
+        if password == self.__password:
+            self._login_count += 1
+            return True
+        return False
 
     def change_password(self, old_password, new_password):
         """
@@ -59,7 +70,12 @@ class UserProfile:
 
         Note: self.login() increments _login_count on success — that is expected.
         """
-        pass  # YOUR CODE HERE
+        if not self.login(old_password):
+            raise ValueError("Wrong password")
+        if len(new_password) < 6: # ok ?
+            raise ValueError("Password too short")
+        self.__password = new_password
+
 
     def __str__(self):
         """
@@ -67,7 +83,7 @@ class UserProfile:
             "UserProfile(username=alice, email=alice@example.com)"
         (no quotes around the values)
         """
-        pass  # YOUR CODE HERE
+        return f"UserProfile(username={self.username}, email={self._email})"
 
     def __repr__(self):
         """
@@ -75,4 +91,5 @@ class UserProfile:
             "UserProfile(username='alice', email='alice@example.com', logins=3)"
         (single quotes around string values, integer for logins)
         """
-        pass  # YOUR CODE HERE
+        return  (f"UserProfile(username=\'{self.username}\',"
+                 f" email=\'{self._email}\', logins={self._login_count})")
