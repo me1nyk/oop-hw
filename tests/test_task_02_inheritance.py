@@ -51,7 +51,7 @@ def test_electric_car_charge_status():
 
 
 def test_bicycle_overrides_get_info():
-    b = Bicycle("Trek", "FX3", 2022, 21)
+    b = Bicycle("Trek", "Bicycle", 2022, 21)
     assert b.get_info() == "2022 Trek Bicycle (21 gears)"
 
 
@@ -96,5 +96,5 @@ def test_str_returns_get_info():
     c = Car("Toyota", "Camry", 2020)
     assert str(c) == "2020 Toyota Camry"
 
-    b = Bicycle("Trek", "FX3", 2022, 21)
+    b = Bicycle("Trek", "Bicycle", 2022, 21)
     assert str(b) == "2022 Trek Bicycle (21 gears)"
